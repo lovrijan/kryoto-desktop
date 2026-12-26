@@ -920,6 +920,8 @@ const HANDLERS: Record<string, (a: Record<string, unknown>) => unknown> = {
   },
   game_running: () => [...running],
   // The overlay (shell/Companion.tsx): in the app Windows answers these.
+  achievement_overlay_state: () => ({ card: null, leaving: false }),
+  achievement_overlay_test: () => null,
   companion_state: () => ({ up: overlayUp, gameId: [...running][0] ?? null }),
   companion_toggle: () => overlayTurn(!overlayUp),
   companion_back: () => overlayTurn(false),

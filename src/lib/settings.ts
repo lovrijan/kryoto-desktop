@@ -74,6 +74,8 @@ export type Settings = {
   autoShortcut?: boolean
   /** The companion panel over a running game (companion.rs, Suggestion #134); off unless turned on. */
   companion?: boolean
+  /** In-game achievement pop-ups over a running game (achievement_overlay.rs); on unless turned off. */
+  achievementOverlay?: boolean
   /** Buttons press in under the pointer. */
   pressEffect: boolean
   /** Add play time to the kryo.to account. */

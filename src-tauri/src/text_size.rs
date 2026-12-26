@@ -80,7 +80,11 @@ pub fn apply<R: Runtime>(view: &Webview<R>) {
     if view.label() == crate::pet::LABEL {
         return;
     }
-    let zoom = f64::from(percent(view.app_handle())) / 100.0;
+    // The achievement pop-up's card is sized in the window for 100%: it is
+    // not one of the views the reader's text size scales. WebView2 remembers
+    // a zoom per site and would hand it the main view's, so hold it at 1.0.
+    let own = view.label() == crate::achievement_overlay::LABEL;
+    let zoom = if own { 1.0 } else { f64::from(percent(view.app_handle())) / 100.0 };
     if let Err(e) = view.set_zoom(zoom) {
         crate::logging::warn("text-size", &format!("{}: {e}", view.label()));
     }
@@ -108,12 +112,13 @@ pub fn size_start_window<R: Runtime>(window: &tauri::Window<R>) {
 /// zoom from here does not raise the event again.
 #[cfg(windows)]
 fn keep_zoom<R: Runtime>(view: &Webview<R>) {
-    let _ = view.with_webview(|w| unsafe {
+    let own = view.label() == crate::achievement_overlay::LABEL;
+    let _ = view.with_webview(move |w| unsafe {
         use webview2_com::ZoomFactorChangedEventHandler;
         let controller = w.controller();
-        let handler = ZoomFactorChangedEventHandler::create(Box::new(|sender, _| {
+        let handler = ZoomFactorChangedEventHandler::create(Box::new(move |sender, _| {
             let Some(controller) = sender else { return Ok(()) };
-            let want = factor();
+            let want = if own { 1.0 } else { factor() };
             let mut now = 0.0;
             controller.ZoomFactor(&mut now)?;
             if (now - want).abs() > 0.001 {

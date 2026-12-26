@@ -802,6 +802,63 @@ html[data-window='pet'] #root {
   background: transparent !important;
   overflow: hidden;
 }
+/* The achievement pop-up (achievement_overlay.rs): see-through around its card. */
+html[data-window='achievement-overlay'],
+html[data-window='achievement-overlay'] body,
+html[data-window='achievement-overlay'] #root {
+  background: transparent !important;
+  overflow: hidden;
+}
+/* The card slides in from the right and, when its five seconds are up, slips
+   back out while the window is still there (the 280 ms `LEAVE` hand-off).
+   Its bar runs the same time down; a paused card resumes with its remainder. */
+.achievement-card {
+  animation: achievement-card-in 300ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.achievement-card.is-leaving {
+  pointer-events: none;
+  animation: achievement-card-out 260ms ease-in both;
+}
+@keyframes achievement-card-in {
+  from { opacity: 0; transform: translateX(26px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes achievement-card-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(26px) scale(0.98); }
+}
+.achievement-bar {
+  width: 100%;
+  animation: achievement-bar linear both;
+  animation-duration: var(--achievement-ms, 5000ms);
+}
+@keyframes achievement-bar {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+/* Reduced motion keeps the bar (it says how long is left) and drops the slide. */
+html[data-motion='reduced'] .achievement-card,
+html[data-motion='reduced'] .achievement-card.is-leaving {
+  animation: none;
+}
+html[data-motion='reduced'] .achievement-card.is-leaving {
+  opacity: 0;
+}
+html[data-motion='reduced'] .achievement-bar {
+  animation-duration: var(--achievement-ms, 5000ms) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .achievement-card,
+  .achievement-card.is-leaving {
+    animation: none;
+  }
+  .achievement-card.is-leaving {
+    opacity: 0;
+  }
+  .achievement-bar {
+    animation-duration: var(--achievement-ms, 5000ms) !important;
+  }
+}
 /* The menu's view is exactly the menu's size and opaque (a see-through view
    drew its corners black over the Store, and KB-0006 on Linux). menus.rs cuts
    it to the panel's own corners, measured here (`menu_ready`): a window

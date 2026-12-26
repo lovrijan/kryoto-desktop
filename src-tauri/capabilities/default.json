@@ -5,13 +5,15 @@
   "windows": [
     "main",
     "pet",
-    "tray"
+    "tray",
+    "achievement-overlay"
   ],
   "webviews": [
     "main",
     "popup",
     "pet",
-    "tray"
+    "tray",
+    "achievement-overlay"
   ],
   "permissions": [
     "core:default",

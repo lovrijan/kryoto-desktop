@@ -43,6 +43,9 @@ export function useToasts() {
     // and from the system too when the window is not in front.
     void on<Notice>('notify', (n) => {
       push(n)
+      // The achievement pop-up already showed it over the game and played
+      // its sound: only the launcher's own list gets it.
+      if (n.overlay) return
       if (!document.hasFocus()) void notify(n.title, n.body)
       // In front, the optional sound instead (lib/sound.ts).
       else play(n.sound ?? 'notify')

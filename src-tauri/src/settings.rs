@@ -73,6 +73,9 @@ pub struct Settings {
     /// The companion panel (Suggestion #134): Ctrl+Shift+Tab over a running
     /// game shows Kryoto's friends and chat beside it (companion.rs). Off by default.
     pub companion: bool,
+    /// In-game achievement pop-ups (achievement_overlay.rs): a card in the
+    /// top-right corner of the game's monitor when one unlocks. On by default.
+    pub achievement_overlay: bool,
     /// Buttons press in under the pointer, as on kryo.to.
     pub press_effect: bool,
     /// Add play time to the account on kryo.to (community statistics).
@@ -301,6 +304,7 @@ impl Default for Settings {
             start_with_system: false,
             auto_shortcut: true,
             companion: false,
+            achievement_overlay: true,
             press_effect: true,
             share_playtime: true,
             connections: 16,
@@ -707,6 +711,9 @@ pub fn settings_save(app: AppHandle, mut settings: Settings) -> Result<Settings,
     }
     if before.screenshots.key != settings.screenshots.key || before.companion != settings.companion {
         crate::screenshots::sync(&app);
+    }
+    if before.achievement_overlay != settings.achievement_overlay {
+        crate::achievement_overlay::sync(&app);
     }
     if before.pet != settings.pet || before.pet_mascot != settings.pet_mascot {
         crate::pet::sync(&app);

@@ -66,6 +66,14 @@ async function mount() {
         <TrayApp />
       </StrictMode>,
     )
+  } else if (label === 'achievement-overlay') {
+    // The in-game achievement pop-up (src-tauri/src/achievement_overlay.rs).
+    const { AchievementOverlay } = await import('./overlay/AchievementOverlay')
+    root.render(
+      <StrictMode>
+        <AchievementOverlay />
+      </StrictMode>,
+    )
   } else {
     const { MainApp } = await import('./MainApp')
     root.render(

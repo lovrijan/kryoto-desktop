@@ -89,6 +89,8 @@ export type Notice = {
   gameId: string | null
   /** The sound that goes with it (lib/sound-recipes.ts); the notification one when absent. */
   sound?: 'ready' | 'achievement' | 'error' | 'downloadFailed' | 'screenshot'
+  /** Already shown over the game by the achievement pop-up (achievement_overlay.rs): no system notification, no second sound. */
+  overlay?: boolean
 }
 
 /** What the PC does once every download is done (suggestion #81); `at` while counting down to it. */

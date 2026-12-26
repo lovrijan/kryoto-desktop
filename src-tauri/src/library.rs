@@ -2129,6 +2129,8 @@ fn launch_reserved(app: AppHandle, id: String, entry: Option<usize>, join_lobby:
     crate::discord_rpc::started(&app, &id, started);
     let _ = app.emit("game-state", GameEvent { id: id.clone(), running: true, seconds: None, code: None, stopped: false, detail: None, steam: None });
     crate::achievements::watch(app.clone(), &game, crate::achievements::roots_for(&plan.env).with_game(Path::new(&game.install_dir)));
+    // The achievement pop-up's window, built while the game loads.
+    crate::achievement_overlay::warm(&app);
     // A community update's playtest: its screenshots, taken from the game itself.
     crate::community_offer::during_play(&app, &game, pid);
     // The screenshot key, listened for while a game Kryoto started runs.

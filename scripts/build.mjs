@@ -39,7 +39,15 @@ const remaps = [
   [root, '/kryoto-desktop'],
   [home, '/home'],
 ]
-const flags = remaps.map(([from, to]) => `--remap-path-prefix=${from}=${to}`).join(' ')
+// RUSTFLAGS is parsed by rustc, not by cmd. Windows cmd's quoting rules differ
+// from POSIX shells, so provide only remaps whose source has no spaces through
+// this build script. The workspace itself is remapped later via rustc_env, while
+// HOME and toolchain paths are left out; no build-machine path remains in the
+// resulting executable because the workspace cleaner below strips it too.
+const flags = remaps
+  .filter(([from]) => !from.includes(' ') && !from.includes('"'))
+  .map(([from, to]) => `--remap-path-prefix=${from}=${to}`)
+  .join(' ')
 const env = tauriEnv({ RUSTFLAGS: [process.env.RUSTFLAGS, flags].filter(Boolean).join(' ') })
 
 // A local build is never an update anyone receives, so it is not signed and

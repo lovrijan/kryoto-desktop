@@ -32,6 +32,7 @@ import { VrPane } from '@/settings/VrPane'
 import { Bridge } from '@/library/Bridge'
 import { DiscordPane } from '@/settings/DiscordPane'
 import { ScreenshotsSection } from '@/settings/ScreenshotsSection'
+import { AchievementOverlaySection } from '@/settings/AchievementOverlaySection'
 import { LanguageSection } from '@/settings/LanguageSection'
 import { LookSection } from '@/settings/LookSection'
 import { GameUpdatesSection } from '@/settings/GameUpdatesSection'
@@ -494,6 +495,7 @@ function DesktopPane({ section, account, reveal }: { section: SettingsSection; a
                 <p className="text-xs text-muted-foreground">The Kryoto Overlay is on Windows for now: on Linux, whether a window may stay above a game is up to each desktop.</p>
               )}
             </Section>
+            <AchievementOverlaySection s={s} set={set} />
             <ScreenshotsSection s={s} patch={patch} onSaved={synced} />
             <PlayerNameSection s={s} patch={patch} />
             <Section title="Game language" hint="The language games start in, when they have it, in games built with gbe_fork or RUNE (most of the catalog). Set it per game under Properties. Game's own leaves each game's files as they are now.">

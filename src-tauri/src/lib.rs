@@ -1,4 +1,5 @@
 mod achievements;
+mod achievement_overlay;
 mod adblock;
 mod achievements_cloud;
 mod appimage_tls;
@@ -2439,6 +2440,7 @@ pub fn run() {
         // front: the overlay's key opened the panel and could never close it.
         .device_event_filter(tauri::DeviceEventFilter::Always)
         .manage(library::Running::default())
+        .manage(achievement_overlay::Overlay::default())
         .manage(downloads::Downloads::new())
         .manage(storage::Moving::default())
         .manage(menus::Menus::default())
@@ -2544,12 +2546,15 @@ pub fn run() {
             // The desktop pet, when it is on: it comes out even when Kryoto
             // starts in the tray.
             pet::sync(app.handle());
+            // The achievement pop-up's presenter; its window is built when a
+            // game starts (or Settings' Test button), not at launch.
+            achievement_overlay::init(app.handle());
             Ok(())
         })
         // Game art, cached on this PC (art.rs). Only the shell's own views may
         // ask: a Store page has no business reaching through it.
         .register_asynchronous_uri_scheme_protocol(art::SCHEME, |ctx, request, responder| {
-            if !matches!(ctx.webview_label(), "main" | menus::LABEL) {
+            if !matches!(ctx.webview_label(), "main" | menus::LABEL | achievement_overlay::LABEL) {
                 responder.respond(tauri::http::Response::builder().status(403).body(Vec::new()).unwrap_or_default());
                 return;
             }
@@ -2984,6 +2989,8 @@ pub fn run() {
             library::game_launch,
             achievements::game_achievements,
             achievements::achievements_turn_on,
+            achievement_overlay::achievement_overlay_test,
+            achievement_overlay::achievement_overlay_state,
             library::game_launch_preview,
             library::game_running,
             library::game_stop,

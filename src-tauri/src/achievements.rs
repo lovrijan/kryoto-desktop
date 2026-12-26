@@ -468,12 +468,28 @@ pub fn watch<R: Runtime>(app: AppHandle<R>, game: &LibraryGame, roots: Roots) {
                     let a = list.iter().find(|a| a.name.eq_ignore_ascii_case(&u.name));
                     let name = a.map(|a| a.display_name.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| u.name.clone());
                     let body = a.map(|a| a.description.clone()).filter(|d| !d.is_empty()).unwrap_or_else(|| title.clone());
+                    let icon = a.and_then(|a| a.icon.clone());
                     crate::logging::info("achievements", &format!("{title}: unlocked {name}"));
                     let _ = app.emit(
                         "achievement-unlocked",
-                        serde_json::json!({ "gameId": id, "name": u.name, "displayName": name, "icon": a.and_then(|a| a.icon.clone()) }),
+                        serde_json::json!({ "gameId": id, "name": u.name, "displayName": name, "icon": icon }),
                     );
-                    let _ = app.emit("notify", crate::downloads::Notice::new(&format!("Achievement unlocked: {name}"), &body, Some(id.clone())).sound("achievement"));
+                    let overlay = crate::achievement_overlay::unlocked(
+                        &app,
+                        crate::achievement_overlay::Unlock {
+                            game_id: id.clone(),
+                            game: title.clone(),
+                            title: name.clone(),
+                            description: body.clone(),
+                            icon: icon.clone(),
+                        },
+                    );
+                    let _ = app.emit(
+                        "notify",
+                        crate::downloads::Notice::new(&format!("Achievement unlocked: {name}"), &body, Some(id.clone()))
+                            .sound("achievement")
+                            .overlay(overlay),
+                    );
                 }
             }
             if !running {
@@ -496,10 +512,21 @@ fn watch_local<R: Runtime>(app: AppHandle<R>, game: &LibraryGame, local: ach::lo
                 let _ = app.emit("achievement-unlocked", serde_json::json!({
                     "gameId": id, "name": u.name, "displayName": a.display_name, "icon": a.icon
                 }));
+                let description = if a.description.is_empty() { title.clone() } else { a.description.clone() };
+                let overlay = crate::achievement_overlay::unlocked(
+                    &app,
+                    crate::achievement_overlay::Unlock {
+                        game_id: id.clone(),
+                        game: title.clone(),
+                        title: a.display_name.clone(),
+                        description: description.clone(),
+                        icon: a.icon.clone(),
+                    },
+                );
                 let _ = app.emit("notify", crate::downloads::Notice::new(
                     &format!("Achievement unlocked: {}", a.display_name),
-                    if a.description.is_empty() { &title } else { &a.description }, Some(id.clone())
-                ).sound("achievement"));
+                    &description, Some(id.clone())
+                ).sound("achievement").overlay(overlay));
             }
             if !running { break; }
         }

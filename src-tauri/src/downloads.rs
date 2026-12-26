@@ -1816,15 +1816,30 @@ pub struct Notice {
     /// none means the plain notification one.
     #[serde(skip_serializing_if = "Option::is_none")]
     sound: Option<&'static str>,
+    /// Already shown in the game by the achievement overlay
+    /// (achievement_overlay.rs): the page still lists it as a toast, but does
+    /// not send it to the system's notifications (nor play its sound twice).
+    #[serde(skip_serializing_if = "is_false")]
+    overlay: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 impl Notice {
     pub fn new(title: &str, body: &str, game_id: Option<String>) -> Self {
-        Self { title: title.into(), body: body.into(), game_id, sound: None }
+        Self { title: title.into(), body: body.into(), game_id, sound: None, overlay: false }
     }
 
     pub fn sound(mut self, sound: &'static str) -> Self {
         self.sound = Some(sound);
+        self
+    }
+
+    /// Shown over the game by the achievement overlay already.
+    pub fn overlay(mut self, shown: bool) -> Self {
+        self.overlay = shown;
         self
     }
 }
