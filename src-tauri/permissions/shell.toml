@@ -105,6 +105,7 @@ commands.allow = [
   "game_launch",
   "game_achievements",
   "achievements_turn_on",
+  "achievement_overlay_test", "achievement_overlay_state",
   "online_lobby",
   "steam_join_lobby",
   "game_launch_preview",
